@@ -1,81 +1,45 @@
 package com.fixa.controller;
 
-import com.fixa.entity.Client;
 import com.fixa.entity.Utilisateur;
 import com.fixa.repository.UtilisateurRepository;
-
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.Map;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/profil")
+@RequiredArgsConstructor
+@PreAuthorize("hasRole('CLIENT')")
 public class ProfilController {
 
-    private final UtilisateurRepository utilisateurRepository;
+    public record ProfilRequest(String nom, String telephone) {}
+    public record ProfilDto(Long id, String nom, String email, String telephone, String adresse) {}
 
-    public ProfilController(UtilisateurRepository utilisateurRepository) {
-        this.utilisateurRepository = utilisateurRepository;
+    private final UtilisateurRepository repo;
+
+    private Utilisateur load(Utilisateur u) {
+        return repo.findById(u.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
-    public record ProfilRequest(
-            String nom,
-            String telephone,
-            String adresse
-    ) {}
-
-    @GetMapping
-    public ResponseEntity<?> getProfil(Authentication authentication) {
-
-        Utilisateur utilisateur = utilisateurRepository
-                .findByEmail(authentication.getName())
-                .orElseThrow();
-
-        if (!(utilisateur instanceof Client client)) {
-            return ResponseEntity.status(403).build();
-        }
-
-        return ResponseEntity.ok(Map.of(
-                "id", client.getId(),
-                "nom", client.getNom() == null ? "" : client.getNom(),
-                "email", client.getEmail(),
-                "telephone", client.getTelephone() == null ? "" : client.getTelephone(),
-                "adresse", client.getAdresse() == null ? "" : client.getAdresse(),
-                "role", client.getRole().name()
-        ));
+    private ProfilDto dto(Utilisateur u) {
+        String adresse = (u instanceof com.fixa.entity.Client c) ? c.getAdresse() : null;
+        return new ProfilDto(u.getId(), u.getNom(), u.getEmail(), u.getTelephone(), adresse);
     }
 
-    @PutMapping
-    public ResponseEntity<?> modifierProfil(
-            @RequestBody ProfilRequest request,
-            Authentication authentication) {
+    @GetMapping("/me")
+    public ProfilDto me(@AuthenticationPrincipal Utilisateur u) {
+        return dto(load(u));
+    }
 
-        Utilisateur utilisateur = utilisateurRepository
-                .findByEmail(authentication.getName())
-                .orElseThrow();
-
-        if (!(utilisateur instanceof Client client)) {
-            return ResponseEntity.status(403).build();
-        }
-
-        if (request.nom() != null && !request.nom().isBlank()) {
-            client.setNom(request.nom());
-        }
-
-        if (request.telephone() != null) {
-            client.setTelephone(request.telephone());
-        }
-
-        if (request.adresse() != null) {
-            client.setAdresse(request.adresse());
-        }
-
-        utilisateurRepository.save(client);
-
-        return ResponseEntity.ok(Map.of(
-                "message", "Profil modifié avec succès"
-        ));
+    @PutMapping("/me")
+    public ProfilDto update(@RequestBody ProfilRequest r, @AuthenticationPrincipal Utilisateur u) {
+        Utilisateur user = load(u);
+        user.setNom(r.nom());
+        user.setTelephone(r.telephone());
+        return dto(repo.save(user));
     }
 }

@@ -7,14 +7,17 @@ import { Profil } from './pages/profil/profil';
 import { Register } from './pages/register/register';
 import { ServiceDetail } from './pages/service-detail/service-detail';
 import { Services } from './pages/services/services';
+import { Splash } from './pages/splash/splash';
+import { Notifications } from './pages/notifications/notifications';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'services', pathMatch: 'full' },
+  { path: '', component: Splash, pathMatch: 'full' },
   { path: 'login', component: Login },
   { path: 'register', component: Register },
   { path: 'services', component: Services },
   { path: 'services/:id', component: ServiceDetail },
   { path: 'mes-demandes', component: MesDemandes, canActivate: [authGuard] },
+  { path: 'notifications', component: Notifications, canActivate: [authGuard] },
   { path: 'chatbot', component: Chatbot, canActivate: [authGuard] },
   { path: 'profil', component: Profil, canActivate: [authGuard] },
   { path: '**', redirectTo: 'services' },

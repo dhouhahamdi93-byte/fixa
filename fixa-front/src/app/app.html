@@ -1,18 +1,26 @@
-<nav>
-  <a class="brand" routerLink="/services">Fixa</a>
-  <div class="nav-links">
-    <a routerLink="/services">Services</a>
-    @if (auth.user(); as user) {
-      <a routerLink="/mes-demandes">Mes demandes</a>
-      <a routerLink="/chatbot">Chatbot</a>
-      <a routerLink="/profil">Profil</a>
-      <button class="nav-button" type="button" (click)="logout()">Déconnexion ({{ user.nom }})</button>
-    } @else {
-      <a routerLink="/login">Connexion</a>
-      <a routerLink="/register">Inscription</a>
-    }
-  </div>
-</nav>
+@if (!isSplash()) {
+  <nav>
+    <a class="brand" routerLink="/services">Fixa</a>
+    <div class="nav-links">
+      <a routerLink="/services">Services</a>
+      @if (auth.user(); as user) {
+        <a routerLink="/mes-demandes">Mes demandes</a>
+        <a class="notification-link" routerLink="/notifications">
+          🔔 Notifications
+          @if (notificationCount > 0) {
+            <span class="notification-badge">{{ notificationCount }}</span>
+          }
+        </a>
+        <a routerLink="/chatbot">Chatbot</a>
+        <a routerLink="/profil">Profil</a>
+        <button class="nav-button" type="button" (click)="logout()">Déconnexion ({{ user.nom }})</button>
+      } @else {
+        <a routerLink="/login">Connexion</a>
+        <a routerLink="/register">Inscription</a>
+      }
+    </div>
+  </nav>
+}
 <main>
   <router-outlet />
 </main>

@@ -36,6 +36,13 @@ export interface ChatResponse {
   services: ServiceItem[];
 }
 
+export interface NotificationItem {
+  rdvId: number;
+  message: string;
+  statut: 'ACCEPTEE' | 'REFUSEE' | 'ANNULEE' | 'TERMINEE' | string;
+  date: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ClientApi {
   private readonly http = inject(HttpClient);
@@ -82,5 +89,9 @@ export class ClientApi {
 
   updateProfil(profile: Pick<Profile, 'nom' | 'telephone'>) {
     return this.http.put<void>(`${API}/profil/me`, profile);
+  }
+
+  notifications() {
+    return this.http.get<NotificationItem[]>(`${API}/notifications`);
   }
 }
