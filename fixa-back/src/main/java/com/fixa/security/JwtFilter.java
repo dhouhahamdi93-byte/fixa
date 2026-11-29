@@ -30,17 +30,14 @@ public class JwtFilter extends OncePerRequestFilter {
             try {
                 String token = h.substring(7).trim();
                 String email = jwt.extractEmail(token);
-                System.out.println("JWT OK pour: " + email);
-                repo.findByEmail(email).ifPresentOrElse(u -> {
+                repo.findByEmail(email).ifPresent(u -> {
                     var auth = new UsernamePasswordAuthenticationToken(
                             u, null, List.of(new SimpleGrantedAuthority("ROLE_" + u.getRole().name())));
                     SecurityContextHolder.getContext().setAuthentication(auth);
-                }, () -> System.out.println("JWT: utilisateur introuvable pour " + email));
-            } catch (Exception e) {
-                System.out.println("JWT ERREUR: " + e.getClass().getSimpleName() + " - " + e.getMessage());
+                });
+            } catch (Exception ignored) {
+                // Token invalide ou expiré : la requête reste anonyme et l'entry point renvoie 401 si nécessaire.
             }
-        } else {
-            System.out.println("Pas de header Bearer pour " + req.getRequestURI());
         }
         chain.doFilter(req, res);
     }

@@ -17,8 +17,9 @@ import java.util.Map;
 public class AuthController {
 
     public record RegisterRequest(@NotBlank String nom, @Email @NotBlank String email,
-                                  String telephone, @Size(min = 6) String password, String adresse) {}
-    public record LoginRequest(String email, String password) {}
+                                  @NotBlank String telephone, @NotBlank @Size(min = 6) String password,
+                                  @NotBlank String adresse) {}
+    public record LoginRequest(@Email @NotBlank String email, @NotBlank String password) {}
     public record AuthResponse(String token, String role, String nom) {}
 
     private final UtilisateurRepository repo;
@@ -41,7 +42,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequest r) {
+    public ResponseEntity<?> login(@Valid @RequestBody LoginRequest r) {
         var u = repo.findByEmail(r.email()).orElse(null);
         if (u == null || !encoder.matches(r.password(), u.getMotDePasse()))
             return ResponseEntity.status(401).body(Map.of("message", "Email ou mot de passe incorrect"));

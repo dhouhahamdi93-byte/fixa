@@ -2,6 +2,8 @@ package com.fixa.controller;
 
 import com.fixa.entity.Utilisateur;
 import com.fixa.repository.UtilisateurRepository;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -15,7 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 @PreAuthorize("hasRole('CLIENT')")
 public class ProfilController {
 
-    public record ProfilRequest(String nom, String telephone) {}
+    public record ProfilRequest(@NotBlank String nom, String telephone) {}
     public record ProfilDto(Long id, String nom, String email, String telephone, String adresse) {}
 
     private final UtilisateurRepository repo;
@@ -36,7 +38,7 @@ public class ProfilController {
     }
 
     @PutMapping("/me")
-    public ProfilDto update(@RequestBody ProfilRequest r, @AuthenticationPrincipal Utilisateur u) {
+    public ProfilDto update(@Valid @RequestBody ProfilRequest r, @AuthenticationPrincipal Utilisateur u) {
         Utilisateur user = load(u);
         user.setNom(r.nom());
         user.setTelephone(r.telephone());
