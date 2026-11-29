@@ -19,6 +19,12 @@ public class RendezVous {
 
     private LocalDateTime date;
 
+    @Column(length = 500)
+    private String adresse;
+
+    @Column(length = 1000)
+    private String message;
+
     @Enumerated(EnumType.STRING)
     private Statut statut = Statut.EN_ATTENTE;
 
