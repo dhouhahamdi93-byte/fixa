@@ -22,6 +22,13 @@ public class NotificationController {
 
     private final RendezVousRepository rdvRepo;
 
+    @GetMapping("/count")
+    public long count(@AuthenticationPrincipal Utilisateur u) {
+        return rdvRepo.findByClientIdOrderByDateDesc(u.getId()).stream()
+                .filter(r -> r.getStatut() != Statut.EN_ATTENTE)
+                .count();
+    }
+
     @GetMapping
     public List<NotifDto> mesNotifications(@AuthenticationPrincipal Utilisateur u) {
         return rdvRepo.findByClientIdOrderByDateDesc(u.getId()).stream()

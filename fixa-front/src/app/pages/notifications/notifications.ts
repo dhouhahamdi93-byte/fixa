@@ -10,8 +10,15 @@ import { ClientApi, NotificationItem } from '../../core/client-api';
   template: `
     <h1>Notifications</h1>
 
-    @if (notifications.length === 0) {
-      <p>Aucune notification.</p>
+    @if (loading) {
+      <div class="card skeleton" aria-hidden="true"></div>
+    } @else if (error) {
+      <div class="card error-state" role="alert">
+        <p class="error">{{ error }}</p>
+        <button type="button" (click)="load()">Réessayer</button>
+      </div>
+    } @else if (notifications.length === 0) {
+      <div class="card empty-state"><p>Aucune notification pour le moment.</p></div>
     } @else {
       <section>
         <h2>Aujourd'hui</h2>
@@ -25,7 +32,7 @@ import { ClientApi, NotificationItem } from '../../core/client-api';
       </section>
 
       <section>
-        <h2>Cette semaine</h2>
+        <h2>Autres</h2>
         @for (notification of thisWeek; track notification.rdvId) {
           <a class="card notification-card card-link" routerLink="/mes-demandes">
             <span class="notification-icon">{{ icon(notification.statut) }}</span>
@@ -42,14 +49,26 @@ export class Notifications implements OnInit {
   notifications: NotificationItem[] = [];
   today: NotificationItem[] = [];
   thisWeek: NotificationItem[] = [];
+  loading = false;
+  error = '';
 
   ngOnInit(): void {
+    this.load();
+  }
+
+  load(): void {
+    this.loading = true;
+    this.error = '';
     this.api.notifications().subscribe({
       next: (notifications) => {
         this.notifications = notifications;
         this.groupNotifications(notifications);
       },
-      error: () => (this.notifications = []),
+      error: () => {
+        this.error = 'Impossible de charger vos notifications.';
+        this.notifications = [];
+      },
+      complete: () => (this.loading = false),
     });
   }
 
