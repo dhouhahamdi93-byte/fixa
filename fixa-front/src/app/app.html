@@ -1,16 +1,63 @@
 @if (!isSplash()) {
+  <a class="skip-link" href="#contenu">Aller au contenu principal</a>
   <nav>
     <a class="brand" routerLink="/services">Fixa</a>
     <div class="nav-links">
       <a routerLink="/services">Services</a>
       @if (auth.user(); as user) {
         <a routerLink="/mes-demandes">Mes demandes</a>
-        <a class="notification-link" routerLink="/notifications">
-          🔔 Notifications
-          @if (notificationCount > 0) {
-            <span class="notification-badge">{{ notificationCount }}</span>
+        <div class="notification-menu">
+          <button
+            type="button"
+            class="nav-button notification-link"
+            (click)="toggleNotifications()"
+            [attr.aria-expanded]="notificationsOpen()"
+            aria-label="Notifications"
+          >
+            🔔
+            @if (notificationCount() > 0) {
+              <span class="notification-badge">{{ notificationCount() }}</span>
+            }
+          </button>
+          @if (notificationsOpen()) {
+            <div class="notification-dropdown" role="menu">
+              <div class="dropdown-head">
+                <strong>Notifications</strong>
+                <a routerLink="/notifications" (click)="notificationsOpen.set(false)">Tout voir</a>
+              </div>
+              @if (notificationsLoading()) {
+                <div class="skeleton skeleton-short" aria-hidden="true"></div>
+              } @else if (notificationsError()) {
+                <p class="error">Impossible de charger les notifications.</p>
+                <button type="button" class="link-button" (click)="loadNotificationsRetry()">Réessayer</button>
+              } @else if (notifications().length === 0) {
+                <p class="muted">Aucune notification pour le moment.</p>
+              } @else {
+                @for (notification of notifications(); track notification.rdvId) {
+                  <a
+                    class="notification-card dropdown-item"
+                    [class.read]="isRead(notification)"
+                    role="menuitem"
+                    routerLink="/mes-demandes"
+                    (click)="markRead(notification)"
+                  >
+                    <span class="notification-icon" aria-hidden="true">
+                      @switch (notification.statut) {
+                        @case ('ACCEPTEE') { ✅ }
+                        @case ('REFUSEE') { ❌ }
+                        @case ('ANNULEE') { 🚫 }
+                        @case ('TERMINEE') { ⭐ }
+                        @default { 🔔 }
+                      }
+                    </span>
+                    <strong>{{ notification.message }}</strong>
+                    <time>{{ notification.date | date: 'dd/MM/yyyy HH:mm' }}</time>
+                  </a>
+                }
+              }
+            </div>
           }
-        </a>
+        </div>
         <a routerLink="/chatbot">Chatbot</a>
         <a routerLink="/profil">Profil</a>
         <button class="nav-button" type="button" (click)="logout()">Déconnexion ({{ user.nom }})</button>
@@ -20,7 +67,25 @@
       }
     </div>
   </nav>
+  @if (breadcrumb()) {
+    <nav class="breadcrumb" aria-label="Fil d’Ariane">
+      <a routerLink="/services">Accueil</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{{ breadcrumb() }}</span>
+    </nav>
+  }
 }
-<main>
+<main id="contenu">
   <router-outlet />
 </main>
+<footer class="site-footer">
+  <span>© Fixa — Trouvez le bon professionnel près de chez vous.</span>
+  <span>
+    <a routerLink="/services">Services</a>
+    @if (auth.user()) {
+      · <a routerLink="/profil">Mon profil</a>
+    }
+  </span>
+</footer>
+<app-chatbot-widget />
+<app-toast-container />
