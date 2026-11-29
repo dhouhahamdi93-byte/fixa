@@ -1,0 +1,19 @@
+# Build / dépendances (tous modules)
+target/
+dist/
+node_modules/
+.angular/
+
+# IDE
+.idea/
+*.iml
+
+# Logs et secrets locaux
+*.log
+.env
+**/.env
+application-local.properties
+**/application-local.properties
+
+# Archives locales non destinées au dépôt
+*.zip

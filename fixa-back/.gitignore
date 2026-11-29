@@ -31,3 +31,8 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Ajouts globaux du dépôt
+*.log
+.env
+application-local.properties
