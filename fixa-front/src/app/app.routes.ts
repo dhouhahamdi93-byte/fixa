@@ -9,6 +9,7 @@ import { ServiceDetail } from './pages/service-detail/service-detail';
 import { Services } from './pages/services/services';
 import { Splash } from './pages/splash/splash';
 import { Notifications } from './pages/notifications/notifications';
+import { Fournisseur } from './pages/fournisseur/fournisseur';
 
 export const routes: Routes = [
   { path: '', component: Splash, pathMatch: 'full' },
@@ -16,6 +17,7 @@ export const routes: Routes = [
   { path: 'register', component: Register },
   { path: 'services', component: Services },
   { path: 'services/:id', component: ServiceDetail },
+  { path: 'fournisseurs/:id', component: Fournisseur },
   { path: 'mes-demandes', component: MesDemandes, canActivate: [authGuard] },
   { path: 'notifications', component: Notifications, canActivate: [authGuard] },
   { path: 'chatbot', component: Chatbot, canActivate: [authGuard] },
