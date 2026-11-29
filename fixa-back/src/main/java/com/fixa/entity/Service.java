@@ -27,6 +27,8 @@ public class Service {
 
     private Double tarif;
 
+    private Boolean disponible = true;
+
     @ManyToOne
     @JoinColumn(name = "fournisseur_id")
     private Fournisseur fournisseur;
